@@ -1,0 +1,48 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "bountyops"
+version = "0.6.0"
+description = "Scope-guarded, end-to-end bug bounty workbench (CLI)"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+authors = [{name = "BountyOps contributors"}]
+keywords = ["bug-bounty", "security", "pentest", "hackerone", "bugcrowd", "idor", "recon"]
+classifiers = [
+  "Environment :: Console",
+  "Intended Audience :: Information Technology",
+  "Topic :: Security",
+  "Programming Language :: Python :: 3",
+]
+dependencies = [
+  "click>=8.1",
+  "rich>=13.0",
+  "cryptography>=41.0",
+  "websocket-client>=1.6",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=7", "ruff>=0.4", "mypy>=1.8"]
+race = ["h2>=4.0"]
+
+[project.scripts]
+bountyops = "bountyops.cli:cli"
+
+[project.entry-points."bountyops.modules"]
+# third-party check modules register here, e.g. mymodule = "mypkg.checks:mymodule"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+bountyops = ["templates/*.md"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+lint.ignore = ["BLE001", "S110", "S112", "PLW1510"]

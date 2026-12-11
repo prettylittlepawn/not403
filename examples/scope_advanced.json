@@ -1,0 +1,17 @@
+{
+  "target": {
+    "scope": {
+      "advanced_mode": true,
+      "exclude": [],
+      "include": [
+        {
+          "enabled": true,
+          "file": "^/.*",
+          "host": "^app\\\\.example\\\\.com$",
+          "port": "^443$",
+          "protocol": "https"
+        }
+      ]
+    }
+  }
+}
