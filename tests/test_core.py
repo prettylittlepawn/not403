@@ -1,4 +1,4 @@
-"""BountyOps test suite: unit + integration against a local fixture server."""
+"""Not403 test suite: unit + integration against a local fixture server."""
 import http.server
 import json
 import os
@@ -10,11 +10,11 @@ import pytest
 from click.testing import CliRunner
 
 TMP = tempfile.mkdtemp(prefix="bo_test_")  # isolated per run
-os.environ["BOUNTOPS_HOME"] = TMP
+os.environ["NOT403_HOME"] = TMP
 
-from bountyops import core
-from bountyops.cli import cli
-from bountyops.db import connect
+from not403 import core
+from not403.cli import cli
+from not403.db import connect
 
 
 @pytest.fixture(scope="module")
@@ -121,7 +121,7 @@ def test_authz_matrix(server, tmp_path):
 
 
 def test_vault_roundtrip():
-    from bountyops import core as C
+    from not403 import core as C
     C.vault_set("unit-test-login", {"email": "x@y.z", "password": "supersecret123"})
     d = C.vault_get("unit-test-login")
     assert d["password"] == "supersecret123"
@@ -156,7 +156,7 @@ def test_finding_gate(server):
     assert g["clear"] is False  # not verified yet
     core.finding_state(fid, "verified")  # state alone must not clear the gate
     assert core.finding_gate(fid)["clear"] is False
-    from bountyops.verify import verify_finding
+    from not403.verify import verify_finding
     assert verify_finding(fid)["confirmed"] is True
     c = connect(); c.execute("UPDATE findings SET cvss='5.3' WHERE id=?", (fid,)); c.commit(); c.close()
     g = core.finding_gate(fid)
@@ -195,17 +195,17 @@ def test_chain_builder():
 
 def test_scheduler():
     run("init", "schedprog")
-    core.schedule_add("schedprog", "bountyops hunt enqueue", 60)
+    core.schedule_add("schedprog", "not403 hunt enqueue", 60)
     lst = core.schedule_list()
-    assert any(s["command"] == "bountyops hunt enqueue" for s in lst)
+    assert any(s["command"] == "not403 hunt enqueue" for s in lst)
     ran = core.schedule_run_due()
-    assert "bountyops hunt enqueue" in ran
+    assert "not403 hunt enqueue" in ran
     ran2 = core.schedule_run_due()  # just ran -> not due
-    assert "bountyops hunt enqueue" not in ran2
+    assert "not403 hunt enqueue" not in ran2
 
 
 def test_cvss():
-    from bountyops.cvss import band, base_score
+    from not403.cvss import band, base_score
     assert base_score("N", "L", "N", "N", "U", "H", "H", "H") == 9.8
     assert base_score("N", "L", "L", "N", "U", "L", "L", "N") < 9.0
     assert band(9.8) == "critical" and band(0) == "none"
@@ -216,10 +216,10 @@ def test_schema_and_mcp():
     import json as _j
     spec = _j.loads(r.output)
     names = [x["command"] for x in spec]
-    assert "bountyops authz run" in names and "bountyops mcp" in names
-    from bountyops import mcp
+    assert "not403 authz run" in names and "not403 mcp" in names
+    from not403 import mcp
     init = mcp.handle({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}})
-    assert init["result"]["serverInfo"]["name"] == "bountyops"
+    assert init["result"]["serverInfo"]["name"] == "not403"
     tl = mcp.handle({"jsonrpc": "2.0", "id": 2, "method": "tools/list"})
     assert any(x["name"] == "scope_check" for x in tl["result"]["tools"])
     run("init", "mcpprog"); run("scope", "add", "*.mcp.test", "--kind", "in")
@@ -275,7 +275,7 @@ def test_burp_xml_import(tmp_path, server):
 
 def test_inbox_scan(tmp_path, server):
     run("init", "inboxprog"); run("scope", "add", "127.0.0.1", "--kind", "in")
-    from bountyops.config import home
+    from not403.config import home
     inbox = home() / "inbox"; inbox.mkdir(parents=True, exist_ok=True)
     har = {"log": {"version": "1.2", "entries": [
         {"request": {"method": "GET", "url": server + "/api/inbox/1", "headers": []},
@@ -299,7 +299,7 @@ def test_next_action_and_autopilot(server):
 
 # ---------------------------------------------------------------- hardening
 def test_scope_engine():
-    from bountyops.scope import check
+    from not403.scope import check
     entries = [
         {"pattern": "*.example.com", "kind": "in"},
         {"pattern": "bad.example.com", "kind": "out"},
@@ -326,7 +326,7 @@ def test_verify_finding(server):
     run("scope", "add", "127.0.0.1", "--kind", "in")
     run("identity", "add", "A", "--header", "Cookie: session=owner")
     run("identity", "add", "B", "--header", "Cookie: session=other")
-    from bountyops.verify import verify_finding
+    from not403.verify import verify_finding
     fid = core.finding_add("verifyprog", "Leaky endpoint", "high", server + "/leaky/9")
     ok = verify_finding(fid)
     assert ok["confirmed"] is True and ok["stable"] is True and ok["generic"] is False
@@ -338,7 +338,7 @@ def test_verify_finding(server):
 def test_importers():
     run("init", "importprog")
     run("scope", "add", "*.example.test", "--kind", "in")
-    from bountyops.adapters import import_results, parse_nuclei_jsonl, parse_sarif
+    from not403.adapters import import_results, parse_nuclei_jsonl, parse_sarif
     nuclei = "\n".join([
         json.dumps({"template-id": "xss", "matched-at": "https://a.example.test/x", "info": {"name": "XSS", "severity": "high"}}),
         json.dumps({"template-id": "other", "matched-at": "https://evil.test/y", "info": {"name": "Nope", "severity": "low"}}),
@@ -356,7 +356,7 @@ def test_importers():
 
 
 def test_adapter_registry():
-    from bountyops.adapters import ADAPTERS, adapter_list
+    from not403.adapters import ADAPTERS, adapter_list
     assert {"nuclei", "possession"} <= set(ADAPTERS)
     listing = adapter_list()
     assert all(set(r) == {"name", "binary", "installed", "description"} for r in listing)
@@ -379,7 +379,7 @@ def test_hunt_enqueue_uses_captured_origin(server, tmp_path):
 
 
 def test_gatecrash_parser():
-    from bountyops.adapters import parse_gatecrash
+    from not403.adapters import parse_gatecrash
     report = json.dumps({
         "schemaVersion": 2, "toolVersion": "0.6.0",
         "run": {"id": "r1", "targetOrigin": "https://app.example.test"},
@@ -394,7 +394,7 @@ def test_gatecrash_parser():
 
 
 def test_kai_adapter(tmp_path):
-    from bountyops.adapters import import_hypotheses, parse_kai_next
+    from not403.adapters import import_hypotheses, parse_kai_next
     home = tmp_path / "kai"; prog = home / "acme"; prog.mkdir(parents=True)
     (prog / "next.json").write_text(json.dumps({"program": "acme", "generated": "x", "items": [
         {"target": "https://a.example.test/api/orders/1", "class": "IDOR/BOLA", "score": 90,
@@ -425,7 +425,7 @@ def test_race_unsafe(server):
 
 
 def test_adapter_registry_installed():
-    from bountyops.adapters import ADAPTERS
+    from not403.adapters import ADAPTERS
     assert {"nuclei", "possession", "gatecrash", "kai"} <= set(ADAPTERS)
 
 

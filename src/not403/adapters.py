@@ -1,4 +1,4 @@
-"""External tool adapters + result importers: BountyOps as the conductor.
+"""External tool adapters + result importers: Not403 as the conductor.
 
 Every adapter runs a specialist binary as a subprocess (never copies its code),
 parses its machine-readable output, and imports the results as findings in the

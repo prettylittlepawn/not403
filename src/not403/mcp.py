@@ -1,4 +1,4 @@
-"""Minimal MCP server (stdio JSON-RPC) exposing BountyOps actions to agents."""
+"""Minimal MCP server (stdio JSON-RPC) exposing Not403 actions to agents."""
 import json
 import sys
 
@@ -9,7 +9,7 @@ from .config import active_workspace
 def _slug():
     s = active_workspace()
     if not s:
-        raise RuntimeError("no active workspace - run: bountyops init <program>")
+        raise RuntimeError("no active workspace - run: not403 init <program>")
     return s
 
 
@@ -130,7 +130,7 @@ def handle(msg):
         return {"jsonrpc": "2.0", "id": mid, "result": {
             "protocolVersion": msg.get("params", {}).get("protocolVersion", "2025-06-18"),
             "capabilities": {"tools": {}},
-            "serverInfo": {"name": "bountyops", "version": __version__}}}
+            "serverInfo": {"name": "not403", "version": __version__}}}
     if method == "notifications/initialized":
         return None
     if method == "tools/list":

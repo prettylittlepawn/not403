@@ -1,16 +1,16 @@
-"""Configuration and paths. Override the home with BOUNTOPS_HOME."""
+"""Configuration and paths. Override the home with NOT403_HOME."""
 import json
 import os
 from pathlib import Path
 
 
 def home() -> Path:
-    p = Path(os.environ.get("BOUNTOPS_HOME") or Path.home() / ".bountyops")
+    p = Path(os.environ.get("NOT403_HOME") or Path.home() / ".not403")
     p.mkdir(parents=True, exist_ok=True)
     return p
 
 def db_path() -> Path:
-    return home() / "bountyops.db"
+    return home() / "not403.db"
 
 def vault_key_path() -> Path:
     return home() / "vault.key"
@@ -39,4 +39,4 @@ def set_active_workspace(slug: str) -> None:
     cfg = load_config(); cfg["active"] = slug; save_config(cfg)
 
 def cdp_url() -> str:
-    return os.environ.get("BOUNTOPS_CDP") or load_config().get("cdp") or "http://127.0.0.1:9222"
+    return os.environ.get("NOT403_CDP") or load_config().get("cdp") or "http://127.0.0.1:9222"

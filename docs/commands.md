@@ -1,110 +1,110 @@
-# BountyOps command reference (v0.2.0)
+# Not403 command reference (v0.2.0)
 
-All listings accept `--json` (global flag or per-command). Data lives in `~/.bountyops/`
-(override with `BOUNTOPS_HOME`).
+All listings accept `--json` (global flag or per-command). Data lives in `~/.not403/`
+(override with `NOT403_HOME`).
 
 ## Workspace
 | command | description |
 |---|---|
-| `bountyops init <slug> [--name N] [--platform P]` | create/select a workspace |
-| `bountyops workspaces` | list workspaces |
-| `bountyops use <slug>` | switch active workspace |
+| `not403 init <slug> [--name N] [--platform P]` | create/select a workspace |
+| `not403 workspaces` | list workspaces |
+| `not403 use <slug>` | switch active workspace |
 
 ## Scope (guards every request)
 | command | description |
 |---|---|
-| `bountyops scope import <file> [--kind in\|out]` | H1 CSV / advanced JSON / TXT |
-| `bountyops scope add <pattern...> [--kind in\|out]` | add patterns |
-| `bountyops scope check <url>` | ALLOWED / BLOCKED |
-| `bountyops scope list` | list entries |
+| `not403 scope import <file> [--kind in\|out]` | H1 CSV / advanced JSON / TXT |
+| `not403 scope add <pattern...> [--kind in\|out]` | add patterns |
+| `not403 scope check <url>` | ALLOWED / BLOCKED |
+| `not403 scope list` | list entries |
 
 ## Identities & vault
 | command | description |
 |---|---|
-| `bountyops identity add <name> --header 'K: V' \| --cookie-file F` | test account |
-| `bountyops identity list` | list |
-| `bountyops vault set <name> [--email E --password P --totp T --notes N]` | encrypted login |
-| `bountyops vault get <name> [--show]` | read (masked) |
-| `bountyops vault list` / `vault rm <name>` | manage |
+| `not403 identity add <name> --header 'K: V' \| --cookie-file F` | test account |
+| `not403 identity list` | list |
+| `not403 vault set <name> [--email E --password P --totp T --notes N]` | encrypted login |
+| `not403 vault get <name> [--show]` | read (masked) |
+| `not403 vault list` / `vault rm <name>` | manage |
 
 ## Traffic
 | command | description |
 |---|---|
-| `bountyops capture --url <u> [--url <u2>] [--cdp URL] [--out F] [--wait S]` | live Chrome -> HAR |
-| `bountyops har import <file> [--as <identity>]` | scope-guarded import |
-| `bountyops har list` | captured requests |
-| `bountyops app endpoints` | endpoint inventory |
+| `not403 capture --url <u> [--url <u2>] [--cdp URL] [--out F] [--wait S]` | live Chrome -> HAR |
+| `not403 har import <file> [--as <identity>]` | scope-guarded import |
+| `not403 har list` | captured requests |
+| `not403 app endpoints` | endpoint inventory |
 
 ## Hunt
 | command | description |
 |---|---|
-| `bountyops hunt generate` | hypotheses from endpoint shapes (11 rules) |
-| `bountyops hunt list` | ranked hypotheses |
-| `bountyops hunt enqueue [--max N]` | queue tests |
-| `bountyops hunt chains` | ranked exploit-chain candidates |
+| `not403 hunt generate` | hypotheses from endpoint shapes (11 rules) |
+| `not403 hunt list` | ranked hypotheses |
+| `not403 hunt enqueue [--max N]` | queue tests |
+| `not403 hunt chains` | ranked exploit-chain candidates |
 
 ## Jobs & modules
 | command | description |
 |---|---|
-| `bountyops job add <module> <url>` | queue a module |
-| `bountyops job list` / `job run [--drain]` | manage/execute |
-| `bountyops worker [--once]` | daemon (also runs due schedules) |
-| `bountyops modules` | built-in + plugin modules |
+| `not403 job add <module> <url>` | queue a module |
+| `not403 job list` / `job run [--drain]` | manage/execute |
+| `not403 worker [--once]` | daemon (also runs due schedules) |
+| `not403 modules` | built-in + plugin modules |
 
 Modules: `headers cors open_redirect sensitive reflection authz graphql jwt oauth cookies`
-plus plugins from the `bountyops.modules` entry point group or `~/.bountyops/modules/*.py`.
+plus plugins from the `not403.modules` entry point group or `~/.not403/modules/*.py`.
 
 ## Authorization replay
 | command | description |
 |---|---|
-| `bountyops authz run [--limit N] [--unsafe-methods]` | replay as every identity + anonymous |
-| `bountyops authz matrix` | endpoint x identity table |
-| `bountyops authz candidates` | suspicious replays only |
+| `not403 authz run [--limit N] [--unsafe-methods]` | replay as every identity + anonymous |
+| `not403 authz matrix` | endpoint x identity table |
+| `not403 authz candidates` | suspicious replays only |
 
 ## Findings & reports
 | command | description |
 |---|---|
-| `bountyops finding add <title> [--severity S --endpoint E --notes N]` | create |
-| `bountyops finding list` / `finding state <id> <state>` | manage |
-| `bountyops finding gate <id>` | 5-check pre-submission gate |
-| `bountyops finding draft <id> [--format h1\|bc\|intigriti]` | report draft |
+| `not403 finding add <title> [--severity S --endpoint E --notes N]` | create |
+| `not403 finding list` / `finding state <id> <state>` | manage |
+| `not403 finding gate <id>` | 5-check pre-submission gate |
+| `not403 finding draft <id> [--format h1\|bc\|intigriti]` | report draft |
 
 ## Ledger
 | command | description |
 |---|---|
-| `bountyops ledger add <amount> [--platform P --severity S --state pending\|paid]` | record |
-| `bountyops ledger list` / `ledger summary` | totals |
+| `not403 ledger add <amount> [--platform P --severity S --state pending\|paid]` | record |
+| `not403 ledger list` / `ledger summary` | totals |
 
 ## Scheduler
 | command | description |
 |---|---|
-| `bountyops schedule add <minutes> <command...>` | recurring command |
-| `bountyops schedule list` / `schedule rm <id>` | manage |
-| `bountyops schedule run-due` | run due schedules now |
+| `not403 schedule add <minutes> <command...>` | recurring command |
+| `not403 schedule list` / `schedule rm <id>` | manage |
+| `not403 schedule run-due` | run due schedules now |
 
 ## Config
 | command | description |
 |---|---|
-| `bountyops config path` | locations (home, db, vault key) |
-| `bountyops config get` / `config set <key> <value>` | settings (e.g. cdp) |
+| `not403 config path` | locations (home, db, vault key) |
+| `not403 config get` / `config set <key> <value>` | settings (e.g. cdp) |
 
 ## Agent-first commands (v0.4.0)
 | command | description |
 |---|---|
-| `bountyops doctor [--json]` | environment checks; exit 1 if something is missing (with fix hints) |
-| `bountyops quickstart <slug> --scope <file> [--cookie-a F --cookie-b F --platform P]` | zero-to-testing, non-interactive |
-| `bountyops resume [--json]` | where you left off + single next action |
-| `bountyops hunt next [--json]` | the one best next action with reason |
-| `bountyops autopilot [--max N] [--json]` | inbox -> hypotheses -> jobs -> worker -> candidates -> next |
-| `bountyops inbox scan [--json]` | import HAR/XML dropped in ~/.bountyops/inbox |
-| `bountyops har import-burp <xml> [--as NAME]` | Burp Suite XML export |
-| `bountyops identity add <name> --cookie-jar <file>` | Netscape cookies.txt / curl jar |
+| `not403 doctor [--json]` | environment checks; exit 1 if something is missing (with fix hints) |
+| `not403 quickstart <slug> --scope <file> [--cookie-a F --cookie-b F --platform P]` | zero-to-testing, non-interactive |
+| `not403 resume [--json]` | where you left off + single next action |
+| `not403 hunt next [--json]` | the one best next action with reason |
+| `not403 autopilot [--max N] [--json]` | inbox -> hypotheses -> jobs -> worker -> candidates -> next |
+| `not403 inbox scan [--json]` | import HAR/XML dropped in ~/.not403/inbox |
+| `not403 har import-burp <xml> [--as NAME]` | Burp Suite XML export |
+| `not403 identity add <name> --cookie-jar <file>` | Netscape cookies.txt / curl jar |
 
 ## Per-program setup & browser replay (v0.5.0)
 | command | description |
 |---|---|
-| `bountyops program use <slug>` / `program list` | switch / list programs |
-| `bountyops program config set <key> <value>` | per-program settings (replay_mode, rate_limit, ...) |
-| `bountyops program config get <key>` / `config list` | read settings |
-| `bountyops authz run --browser` | replay through the real Chrome (WAF-safe; cookie jar snapshotted/restored) |
-| `bountyops authz run --curl` | replay with curl (default) |
+| `not403 program use <slug>` / `program list` | switch / list programs |
+| `not403 program config set <key> <value>` | per-program settings (replay_mode, rate_limit, ...) |
+| `not403 program config get <key>` / `config list` | read settings |
+| `not403 authz run --browser` | replay through the real Chrome (WAF-safe; cookie jar snapshotted/restored) |
+| `not403 authz run --curl` | replay with curl (default) |

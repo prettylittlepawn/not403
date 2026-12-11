@@ -88,5 +88,5 @@ def capture_har(cdp_url, routes, out_path, wait=7):
             "cache": {}, "timings": {"send": 0, "wait": 0, "receive": 0},
         })
     with open(out_path, "w") as fh:
-        json.dump({"log": {"version": "1.2", "creator": {"name": "bountyops", "version": "0.4.0"}, "entries": har}}, fh, indent=1)
+        json.dump({"log": {"version": "1.2", "creator": {"name": "not403", "version": "0.4.0"}, "entries": har}}, fh, indent=1)
     return len(har)

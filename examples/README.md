@@ -6,6 +6,6 @@
 - capture.har.sample - minimal HAR entry for testing har import
 
 Try:
-  bountyops init demo
-  bountyops scope import examples/scope.txt
-  bountyops scope check https://api.example.com/v1
+  not403 init demo
+  not403 scope import examples/scope.txt
+  not403 scope check https://api.example.com/v1

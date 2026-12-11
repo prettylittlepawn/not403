@@ -1,4 +1,4 @@
-"""BountyOps domain engine."""
+"""Not403 domain engine."""
 import csv
 import hashlib
 import json
@@ -26,7 +26,7 @@ from .db import connect, now, rows
 # ------------------------------------------------------------------ helpers
 def _slug_required(slug):
     if not slug:
-        raise SystemExit("no active workspace - run: bountyops init <program>")
+        raise SystemExit("no active workspace - run: not403 init <program>")
 
 
 def scope_match(c, slug, url):
@@ -236,8 +236,8 @@ def identities(slug):
 
 # ------------------------------------------------------------------ vault
 def _cipher():
-    """Vault cipher: passphrase-derived key if BOUNTOPS_VAULT_PASSPHRASE is set, else key file."""
-    passphrase = os.environ.get("BOUNTOPS_VAULT_PASSPHRASE")
+    """Vault cipher: passphrase-derived key if NOT403_VAULT_PASSPHRASE is set, else key file."""
+    passphrase = os.environ.get("NOT403_VAULT_PASSPHRASE")
     if passphrase:
         import base64
         import hashlib
@@ -541,7 +541,7 @@ def _authz_run(slug, limit=100, unsafe=False, progress=None):
     n = 0
     for rq in reqs:
         for ident, hdr in [("anonymous", {})] + [(i["name"], i["headers"]) for i in ids]:
-            h = {"User-Agent": "bountyops"}; h.update(hdr)
+            h = {"User-Agent": "not403"}; h.update(hdr)
             r = http(rq["method"], rq["url"], h)
             bh = hashlib.sha256((r["body"] or "").encode()).hexdigest()[:16]
             mt, same = classify_match(rq["status"], rq["resp_body"], r["status"], r["body"])
@@ -732,7 +732,7 @@ def load_modules():
         pass
     try:
         from importlib.metadata import entry_points
-        for ep in entry_points(group="bountyops.modules"):
+        for ep in entry_points(group="not403.modules"):
             try: mods[ep.name] = ep.load()
             except Exception: pass
     except Exception: pass
@@ -909,7 +909,7 @@ def report_draft(fid, fmt="h1"):
                   f"Owner: {v['owner_identity']}, attacker: {v['attacker_identity']}.")
     else:
         step1 = f"GET {f['endpoint'] or 'TODO'}"
-        impact = "TODO: what the attacker gains (run: bountyops verify " + str(fid) + ")"
+        impact = "TODO: what the attacker gains (run: not403 verify " + str(fid) + ")"
     md = TEMPLATES.get(fmt, H1_TMPL).format(title=f["title"], severity=f["severity"] + (f" (CVSS {f['cvss']})" if f["cvss"] else ""),
                         endpoint=f["endpoint"] or "-",
                         summary=f["notes"] or "TODO: describe", step1=step1,
@@ -1188,7 +1188,7 @@ def _raw_parallel(url, method, headers, body, count):
     path = u.path or "/"
     if u.query:
         path += "?" + u.query
-    hdrs = {"Host": host, "User-Agent": "bountyops-race", "Connection": "close"}
+    hdrs = {"Host": host, "User-Agent": "not403-race", "Connection": "close"}
     hdrs.update(headers or {})
     body_b = (body or "").encode()
     if body is not None:
@@ -1231,7 +1231,7 @@ def _h2_parallel(url, method, headers, body, count):
         import h2.connection
         import h2.events
     except ImportError:
-        return {"skipped": "HTTP/2 single-packet needs the optional 'h2' package: pip install 'bountyops[race]'"}
+        return {"skipped": "HTTP/2 single-packet needs the optional 'h2' package: pip install 'not403[race]'"}
     u = urlparse(url)
     if u.scheme != "https":
         return {"skipped": "HTTP/2 single-packet requires https (h2c is not assumed)"}
@@ -1255,7 +1255,7 @@ def _h2_parallel(url, method, headers, body, count):
     except Exception:
         pass
     hdrs = {":method": method, ":authority": host if port == 443 else f"{host}:{port}",
-            ":scheme": "https", ":path": path, "user-agent": "bountyops-race"}
+            ":scheme": "https", ":path": path, "user-agent": "not403-race"}
     hdrs.update({k.lower(): v for k, v in (headers or {}).items()})
     body_b = (body or "").encode()
     if body is not None:
@@ -1487,16 +1487,16 @@ def next_action(slug):
     n_scope = c.execute("SELECT COUNT(*) FROM scope WHERE slug=?", (slug,)).fetchone()[0]
     c.close()
     if n_scope == 0:
-        return {"action": "scope import", "why": "no scope loaded", "command": "bountyops scope import <file>"}
+        return {"action": "scope import", "why": "no scope loaded", "command": "not403 scope import <file>"}
     if n_req == 0:
-        return {"action": "capture traffic", "why": "no requests captured", "command": "bountyops capture --url <page>  (or drop a HAR into ~/.bountyops/inbox)"}
+        return {"action": "capture traffic", "why": "no requests captured", "command": "not403 capture --url <page>  (or drop a HAR into ~/.not403/inbox)"}
     if n_ids < 2:
-        return {"action": "add identities", "why": "access-control testing needs 2+ accounts", "command": "bountyops identity add B --cookie-jar <file>"}
+        return {"action": "add identities", "why": "access-control testing needs 2+ accounts", "command": "not403 identity add B --cookie-jar <file>"}
     if cand > 0:
-        return {"action": "investigate candidate", "why": f"{cand} authz candidate(s) - another identity saw owner data", "command": "bountyops authz candidates"}
+        return {"action": "investigate candidate", "why": f"{cand} authz candidate(s) - another identity saw owner data", "command": "not403 authz candidates"}
     if top:
-        return {"action": "test hypothesis", "why": f"top open: {top['kind']} on {top['endpoint']} (score {top['score']})", "command": "bountyops hunt enqueue && bountyops worker --once"}
-    return {"action": "run authz", "why": "no hypotheses left - check access control", "command": "bountyops authz run && bountyops authz matrix"}
+        return {"action": "test hypothesis", "why": f"top open: {top['kind']} on {top['endpoint']} (score {top['score']})", "command": "not403 hunt enqueue && not403 worker --once"}
+    return {"action": "run authz", "why": "no hypotheses left - check access control", "command": "not403 authz run && not403 authz matrix"}
 
 
 def autopilot(slug, max_jobs=10):

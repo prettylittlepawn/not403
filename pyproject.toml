@@ -3,13 +3,13 @@ requires = ["setuptools>=68", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "bountyops"
-version = "0.6.0"
+name = "not403"
+version = "0.7.0"
 description = "Scope-guarded, end-to-end bug bounty workbench (CLI)"
 readme = "README.md"
 requires-python = ">=3.10"
 license = {text = "MIT"}
-authors = [{name = "BountyOps contributors"}]
+authors = [{name = "Not403 contributors"}]
 keywords = ["bug-bounty", "security", "pentest", "hackerone", "bugcrowd", "idor", "recon"]
 classifiers = [
   "Environment :: Console",
@@ -29,16 +29,16 @@ dev = ["pytest>=7", "ruff>=0.4", "mypy>=1.8"]
 race = ["h2>=4.0"]
 
 [project.scripts]
-bountyops = "bountyops.cli:cli"
+not403 = "not403.cli:cli"
 
-[project.entry-points."bountyops.modules"]
+[project.entry-points."not403.modules"]
 # third-party check modules register here, e.g. mymodule = "mypkg.checks:mymodule"
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.setuptools.package-data]
-bountyops = ["templates/*.md"]
+not403 = ["templates/*.md"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

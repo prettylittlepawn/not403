@@ -1,4 +1,4 @@
-"""BountyOps command line."""
+"""Not403 command line."""
 import json
 import os
 import sys
@@ -33,15 +33,15 @@ def emit(data, table_fn):
 def slug_or_die(slug=None):
     s = slug or active_workspace()
     if not s:
-        raise click.ClickException("no active workspace - run: bountyops init <program>")
+        raise click.ClickException("no active workspace - run: not403 init <program>")
     return s
 
 
 @click.group(context_settings={"help_option_names": ["-h", "--help"]})
-@click.version_option(__version__, "-V", "--version", prog_name="bountyops")
+@click.version_option(__version__, "-V", "--version", prog_name="not403")
 @click.option("--json", "json_flag", is_flag=True, help="machine-readable output")
 def cli(json_flag):
-    """BountyOps - scope-guarded, end-to-end bug bounty workbench.
+    """Not403 - scope-guarded, end-to-end bug bounty workbench.
 
     \b
     Workspace flow:
@@ -398,7 +398,7 @@ def hunt_next(json_flag):
 @click.option("--max", "max_jobs", default=20, show_default=True)
 def hunt_enqueue(max_jobs):
     """Queue test jobs for top hypotheses."""
-    n = core.hunt_enqueue(slug_or_die(), max_jobs); console.print(f"[green]OK[/] queued [bold]{n}[/] job(s) - run: bountyops worker --once")
+    n = core.hunt_enqueue(slug_or_die(), max_jobs); console.print(f"[green]OK[/] queued [bold]{n}[/] job(s) - run: not403 worker --once")
 
 
 @hunt.command("chains")
@@ -423,7 +423,7 @@ def schedule():
 @click.argument("interval_minutes", type=int)
 @click.argument("command", nargs=-1, required=True)
 def schedule_add(interval_minutes, command):
-    """Schedule a shell command every N minutes. e.g. schedule add 60 bountyops hunt enqueue"""
+    """Schedule a shell command every N minutes. e.g. schedule add 60 not403 hunt enqueue"""
     core.schedule_add(slug_or_die(), " ".join(command), interval_minutes)
     console.print(f"[green]OK[/] scheduled every {interval_minutes}m: " + " ".join(command))
 
@@ -458,7 +458,7 @@ def schedule_run_due():
 
 @cli.group()
 def inbox():
-    """Hot-folder import (~/.bountyops/inbox)."""
+    """Hot-folder import (~/.not403/inbox)."""
 
 
 @inbox.command("scan")
@@ -490,12 +490,12 @@ def doctor(json_flag):
         urllib.request.urlopen(cdp_url() + "/json/version", timeout=3).read()
         checks.append({"check": "cdp", "ok": True, "detail": cdp_url(), "fix": None})
     except Exception as e:
-        checks.append({"check": "cdp", "ok": False, "detail": str(e)[:80], "fix": "start Chrome with --remote-debugging-port=9222, or: bountyops config set cdp http://127.0.0.1:9222"})
+        checks.append({"check": "cdp", "ok": False, "detail": str(e)[:80], "fix": "start Chrome with --remote-debugging-port=9222, or: not403 config set cdp http://127.0.0.1:9222"})
     from .config import vault_key_path
     ws = active_workspace()
-    checks.append({"check": "workspace", "ok": bool(ws), "detail": ws or "none", "fix": "bountyops init <program>"})
-    checks.append({"check": "vault", "ok": vault_key_path().exists() or bool(os.environ.get("BOUNTOPS_VAULT_PASSPHRASE")),
-                   "detail": str(vault_key_path()), "fix": "bountyops vault set <name> --password x"})
+    checks.append({"check": "workspace", "ok": bool(ws), "detail": ws or "none", "fix": "not403 init <program>"})
+    checks.append({"check": "vault", "ok": vault_key_path().exists() or bool(os.environ.get("NOT403_VAULT_PASSPHRASE")),
+                   "detail": str(vault_key_path()), "fix": "not403 vault set <name> --password x"})
     ok = all(x["ok"] for x in checks)
     if json_flag:
         click.echo(json.dumps({"ok": ok, "checks": checks}, indent=1))
@@ -898,7 +898,7 @@ def schema_cmd(as_json):
             for name, sub in cmd.commands.items():
                 walk(sub, path + [name], out)
     out = []
-    walk(cli, ["bountyops"], out)
+    walk(cli, ["not403"], out)
     if as_json:
         click.echo(json.dumps(out, indent=1))
     else:
@@ -929,7 +929,7 @@ def config_path():
     """Show config/data locations."""
     console.print(f"home   {home()}")
     console.print(f"config {home() / 'config.json'}")
-    console.print(f"db     {home() / 'bountyops.db'}")
+    console.print(f"db     {home() / 'not403.db'}")
     console.print(f"vault  {home() / 'vault.key'}")
 
 
